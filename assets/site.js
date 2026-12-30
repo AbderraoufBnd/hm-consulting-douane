@@ -1,3 +1,23 @@
+// La pastille WhatsApp flottante apparaît quand celle de l'accueil n'est plus visible.
+const glass = document.querySelector('.glass');
+if (glass) new IntersectionObserver(e => document.querySelector('.wa').classList.toggle('away', e[0].isIntersecting)).observe(glass);
+
+// Film d'accueil : version légère sur mobile, image fixe si l'internaute limite les animations ou les données.
+const film = document.querySelector('.film');
+if (film) {
+  const btn = document.querySelector('.pause');
+  const sync = () => {
+    btn.classList.toggle('paused', film.paused);
+    btn.setAttribute('aria-label', film.paused ? 'Lire la vidéo' : 'Mettre la vidéo en pause');
+  };
+  const load = () => { if (!film.src) film.src = innerWidth < 821 ? film.dataset.small : film.dataset.src; };
+  const play = () => { load(); return film.play().catch(sync); };
+  film.muted = true; btn.hidden = false;
+  film.addEventListener('play', sync); film.addEventListener('pause', sync);
+  btn.addEventListener('click', () => film.paused ? play() : film.pause());
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) sync(); else play();
+}
+
 // Faisceaux de l'accueil : emmêlés à gauche, ordonnés face à chaque domaine à droite.
 const svg = document.querySelector('.threads');
 if (svg) {
@@ -27,7 +47,8 @@ if (svg) {
       return `<g style="stroke:var(--${colors[i]})">${paths}</g>`;
     }).join('');
   };
-  draw(); svg.classList.add('play');
+  draw();
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { svg.classList.add('play'); o.disconnect(); } }, { threshold: .25 }).observe(svg.parentElement);
   new ResizeObserver(draw).observe(svg);
   document.fonts?.ready.then(draw);
   items.forEach((li, i) => {
