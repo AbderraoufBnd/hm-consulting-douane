@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://abderraoufbnd.github.io/hm-consulting-douane/sitemap.xml
